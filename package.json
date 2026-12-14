@@ -1,7 +1,7 @@
 {
     "name": "@fest-lib/object",
     "description": "fest-lib reactivity: observe, affected, refs, computed, collection proxies",
-    "version": "0.1.55",
+    "version": "0.1.56",
     "license": "MIT",
     "type": "module",
     "sideEffects": false,
@@ -34,6 +34,7 @@
     "module": "./dist/object.js",
     "exports": {
         ".": {
+            "types": "./dist/index.d.ts",
             "import": "./dist/object.js",
             "default": "./dist/object.js"
         },
@@ -55,8 +56,8 @@
         "dev": "npm run demo",
         "demo": "vite --host 0.0.0.0",
         "watch": "vite build --watch",
-        "build": "vite build --config vite.config.js",
-        "build:publish": "FEST_NPM_IMPORTS=1 vite build --config vite.config.js",
+        "build": "vite build --config vite.config.js && npm run build:types",
+        "build:publish": "FEST_NPM_IMPORTS=1 vite build --config vite.config.js && npm run build:types",
         "prepack": "npm run build:publish",
         "preview": "vite preview",
         "release": "PUPPETEER_SKIP_DOWNLOAD=1 npm run build:publish && npm publish --access public --ignore-scripts",
@@ -64,7 +65,8 @@
         "docs": "typedoc ./src/index.ts --options ./typedoc.json --out ./docs --tsconfig ./tsconfig.json --excludeExternals --excludePrivate --excludeProtected --skipErrorChecking",
         "docs:clean": "rm -rf ./docs && typedoc --options ./typedoc.json",
         "docs:md": "typedoc --options ./typedoc.md.json",
-        "docs:md:clean": "rm -rf ./docs-md && typedoc --options ./typedoc.md.json"
+        "docs:md:clean": "rm -rf ./docs-md && typedoc --options ./typedoc.md.json",
+        "build:types": "node ../../../scripts/emit-types.mjs ."
     },
     "devDependencies": {
         "@puppeteer/browsers": ">=3.2.2",
@@ -80,5 +82,6 @@
     },
     "dependencies": {
         "@fest-lib/core": ">=0.1.0"
-    }
+    },
+    "types": "./dist/index.d.ts"
 }

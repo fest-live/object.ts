@@ -15,6 +15,7 @@
  * INVARIANT: dispatch never awaits or aggregates listener Promises.
  * Async returns are fire-and-forget (rejection → console.warn only).
  */
+import { hasSchedulerYield, afterYield } from "@fest-lib/core";
 import { $extractKey$ } from "../wrap/Symbol";
 import { deref, type keyType } from "../wrap/Utils";
 
@@ -430,7 +431,9 @@ globalThis[SubscriptSymbol] ??= class Subscript {
         this.#flushScheduled = true;
 
         const schedule = (cb) => {
-            return (typeof scheduler != "undefined") ? scheduler?.yield?.()?.then?.(cb) : queueMicrotask(cb);
+            // INVARIANT: coalesced triggers flush on one tick; a microtask
+            // keeps the batch in the current task when there is no Scheduler.
+            return hasSchedulerYield() ? afterYield(cb) : queueMicrotask(cb);
         }
 
         schedule?.(()=>{

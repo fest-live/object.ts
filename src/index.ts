@@ -5,6 +5,13 @@
  * assignment/binding helpers, and the internal symbols/utilities that other
  * Fest packages rely on.
  */
+
+/* WHY: side-effect — register the runtime diagnostics so an app (or an agent)
+ * can inspect the shared registries. */
+import { installObjectDiagnostics } from "./runtime/diagnostics";
+installObjectDiagnostics();
+export * from "./runtime/diagnostics";
+
 export * from "./wrap/AssignObject";
 export * from "./core/Assigned";
 export * from "./core/Mainline";

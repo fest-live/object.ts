@@ -5,7 +5,7 @@
  * promises, DOM inputs, and iteration sources, then builds higher-level
  * combinators like `assign`, `link`, `computed`, and `derivate`.
  */
-import { callByAllProp, callByProp, hasValue, isKeyType, isNotEqual, isPrimitive, objectAssign, Promised } from "@fest-lib/core";
+import { callByAllProp, callByProp, hasValue, isKeyType, isNotEqual, isPrimitive, objectAssign, Promised, hasSchedulerYield, afterYield } from "@fest-lib/core";
 import { $extractKey$, $registryKey$, $affected, $trigger, $realProp } from "../wrap/Symbol";
 import { addToCallChain, safe, withPromise, type keyType, type observeValid, type subValid, isThenable } from "../wrap/Utils";
 import { effectGlobally, normalizeAffectedOptions, normalizeEffectOptions, subscriptRegistry, triggerFilterAllows, type AffectedCallback, type AffectedConfig, type EffectCallback, type EffectConfig, type EffectEvent, type TriggerName } from "./Subscript";
@@ -78,7 +78,10 @@ export const subscribeDirectly: subscript = (target: any, prop: keyType | null, 
 
     //
     const schedule = (cb)=>{
-        return (typeof scheduler != "undefined") ? scheduler?.yield?.()?.then?.(cb) : queueMicrotask(cb);
+        // INVARIANT: the initial call must not block the subscriber; a
+        // microtask keeps it in the same tick when the platform has no
+        // Scheduler, `yieldToMain` gives the browser a chance to paint.
+        return hasSchedulerYield() ? afterYield(cb) : queueMicrotask(cb);
     }
 
     schedule?.(() => {
